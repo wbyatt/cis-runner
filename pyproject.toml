@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cis-runner"
+version = "0.1.0"
+description = "Extensible CIS benchmark runner (DB2 host + database, over SSH and ibm_db)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "PyYAML>=6.0",
+    "paramiko>=3.0",
+    "ibm-db>=3.2",
+]
+
+[project.optional-dependencies]
+# The unit tests mock the drivers at the boundary, so they run on the standard
+# library alone -- "dev" is empty by design.
+dev = []
+
+[project.scripts]
+db2-cis = "cis_runner.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cis_runner*"]
+
+[tool.setuptools.package-data]
+cis_runner = ["py.typed"]

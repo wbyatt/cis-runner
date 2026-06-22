@@ -1,0 +1,48 @@
+# CIS DB2 runner — targets configuration.
+#
+# Copy to config/targets.yaml and edit. The two targets below match the dev
+# docker-compose fleet (db2-a on :50000/:2221, db2-b on :50001/:2222).
+#
+# Secrets: prefer ${ENV_VAR} references (expanded from the environment at load
+# time) over inline passwords so this file can be committed safely.
+
+defaults:
+  level: 2                          # run CIS profile Level 1 and 2 checks
+  benchmarks: [db2_host, db2_database]
+
+targets:
+  - name: db2-a
+    # Filesystem layout the host checks inspect (IBM community image defaults).
+    instance_owner: db2inst1
+    instance_home: /database/config/db2inst1
+    install_path: /opt/ibm/db2/V11.5
+    ssh:
+      host: 127.0.0.1
+      port: 2221
+      username: root
+      password: ${DB2CIS_SSH_PASSWORD}     # e.g. export DB2CIS_SSH_PASSWORD=db2cis-dev
+      # key_filename: ~/.ssh/id_ed25519    # alternative to password
+    db2:
+      host: 127.0.0.1
+      port: 50000
+      database: TESTDB
+      username: db2inst1
+      password: ${DB2CIS_DB_PASSWORD}      # e.g. export DB2CIS_DB_PASSWORD=db2cis-dev
+
+  - name: db2-b
+    instance_owner: db2inst1
+    instance_home: /database/config/db2inst1
+    install_path: /opt/ibm/db2/V11.5
+    ssh:
+      host: 127.0.0.1
+      port: 2222
+      username: root
+      password: ${DB2CIS_SSH_PASSWORD}
+    db2:
+      host: 127.0.0.1
+      port: 50001
+      database: TESTDB
+      username: db2inst1
+      password: ${DB2CIS_DB_PASSWORD}
+    # Per-target override is possible, e.g. run only host checks here:
+    # benchmarks: [db2_host]

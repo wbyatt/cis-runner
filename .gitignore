@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+
+# real config may hold secrets; only the example is tracked
+config/targets.yaml
+
+# generated reports
+reports/*.md
+reports/*.csv

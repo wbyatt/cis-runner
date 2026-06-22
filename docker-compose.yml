@@ -1,0 +1,60 @@
+# Development fleet: two real IBM Db2 endpoints, each reachable over SSH (for
+# the host benchmark) and on the Db2 wire protocol (for the database benchmark).
+#
+# NOTE: real Db2 containers are heavy -- privileged, several GB of RAM each, and
+# a few minutes to initialise on first boot. Bring up one service at a time on a
+# constrained machine: `docker compose up -d db2-a`.
+name: db2-cis-dev
+
+x-db2-common: &db2-common
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.db2
+    args:
+      DB2_TAG: ${DB2_TAG:-11.5.9.0}
+  # Db2 requires extended kernel capabilities; the community image documents
+  # running privileged.
+  privileged: true
+  restart: unless-stopped
+  shm_size: "512m"
+
+services:
+  db2-a:
+    <<: *db2-common
+    hostname: db2-a
+    container_name: db2cis-a
+    env_file: docker/env/db2-a.env
+    ports:
+      - "50000:50000"   # Db2 (ibm_db)
+      - "2221:22"       # SSH (host checks)
+    volumes:
+      - db2a-data:/database
+    healthcheck:
+      # Db2 is ready once the instance reports "Available". First boot is slow,
+      # hence the generous start_period.
+      test: ["CMD-SHELL", "su - db2inst1 -c 'db2gcf -s -i db2inst1' 2>/dev/null | grep -qi available || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 40
+      start_period: 10m
+
+  db2-b:
+    <<: *db2-common
+    hostname: db2-b
+    container_name: db2cis-b
+    env_file: docker/env/db2-b.env
+    ports:
+      - "50001:50000"   # Db2 (ibm_db)
+      - "2222:22"       # SSH (host checks)
+    volumes:
+      - db2b-data:/database
+    healthcheck:
+      test: ["CMD-SHELL", "su - db2inst1 -c 'db2gcf -s -i db2inst1' 2>/dev/null | grep -qi available || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 40
+      start_period: 10m
+
+volumes:
+  db2a-data:
+  db2b-data:

@@ -1,0 +1,8 @@
+# Runtime dependencies.
+#
+# paramiko and ibm_db are imported lazily, only when a scan actually opens a
+# connection, so the package imports and the test suite run without them. Install
+# them to scan real targets.
+PyYAML>=6.0          # config parsing (YAML); JSON works without it
+paramiko>=3.0        # SSH transport for host checks
+ibm-db>=3.2          # native Db2 driver for database checks (bundles the CLI driver)
