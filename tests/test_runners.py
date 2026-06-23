@@ -5,9 +5,8 @@ from contextlib import contextmanager
 from unittest import mock
 
 from cis_runner.checks.base import Check
-from cis_runner.checks.db2_database_checks import DB2_DATABASE_CHECKS
 from cis_runner.models import CheckOutcome, Severity, Status, Target
-from cis_runner.runners import BENCHMARK_RUNNERS, Db2DatabaseBenchmarkRunner
+from cis_runner.runners import BENCHMARK_RUNNERS, Db2V11DatabaseBenchmarkRunner
 from cis_runner.runners.base import BenchmarkRunner
 from cis_runner.scan import resolve_benchmarks, scan
 
@@ -79,7 +78,7 @@ class Db2RunnerIntegrationTests(unittest.TestCase):
     """Drive the real DB2 runners with a mocked connection (single code path)."""
 
     def test_database_runner_lax_has_failures(self):
-        runner = Db2DatabaseBenchmarkRunner(Target(name="t"), lax_db2_mock(), level=2)
+        runner = Db2V11DatabaseBenchmarkRunner(Target(name="t"), lax_db2_mock(), level=2)
         results = runner.run()
         statuses = {r.status for r in results}
         self.assertIn(Status.FAIL, statuses)
@@ -87,13 +86,13 @@ class Db2RunnerIntegrationTests(unittest.TestCase):
         self.assertEqual(len(results), len(runner.selected_checks()))
 
     def test_database_runner_hardened_clean(self):
-        runner = Db2DatabaseBenchmarkRunner(Target(name="t"), hard_db2_mock(), level=2)
+        runner = Db2V11DatabaseBenchmarkRunner(Target(name="t"), hard_db2_mock(), level=2)
         for r in runner.run():
             self.assertIn(r.status, (Status.PASS, Status.MANUAL), f"{r.check_id}")
 
     def test_runner_opens_and_closes_connection(self):
         conn = hard_db2_mock()
-        Db2DatabaseBenchmarkRunner(Target(name="t"), conn, level=2).run()
+        Db2V11DatabaseBenchmarkRunner(Target(name="t"), conn, level=2).run()
         conn.open.assert_called_once()
         conn.close.assert_called_once()
 
@@ -111,25 +110,30 @@ class ScanTests(unittest.TestCase):
         with mock.patch("cis_runner.connections.factory.build_connection",
                         side_effect=lambda t, kind: self._patched_connection(kind)):
             results = scan([self._target()],
-                           benchmarks=["db2_host", "db2_database"], level=2)
+                           benchmarks=["db2_v11_host", "db2_v11_database"], level=2)
         benchmarks = {r.benchmark_id for r in results}
-        self.assertEqual(benchmarks, {"db2_host", "db2_database"})
+        self.assertEqual(benchmarks, {"db2_v11_host", "db2_v11_database"})
 
     def test_scan_level_one_excludes_level_two(self):
+        # db2_v11_host carries both Level 1 and Level 2 checks, so the level-1
+        # selection is strictly smaller. (The v11 database catalogue currently has
+        # only Level 1 checks, so it would not exercise the exclusion.)
         with mock.patch("cis_runner.connections.factory.build_connection",
                         side_effect=lambda t, kind: self._patched_connection(kind)):
-            l1 = scan([self._target()], benchmarks=["db2_database"], level=1)
-            l2 = scan([self._target()], benchmarks=["db2_database"], level=2)
+            l1 = scan([self._target()], benchmarks=["db2_v11_host"], level=1)
+            l2 = scan([self._target()], benchmarks=["db2_v11_host"], level=2)
         self.assertLess(len(l1), len(l2))
 
     def test_resolve_benchmarks_rejects_unknown(self):
         with self.assertRaises(ValueError):
-            resolve_benchmarks(self._target(benchmarks=["nope"]), ["db2_host"])
+            resolve_benchmarks(self._target(benchmarks=["nope"]), ["db2_v11_host"])
 
-    def test_registry_has_both_db2_benchmarks(self):
-        self.assertIn("db2_host", BENCHMARK_RUNNERS)
-        self.assertIn("db2_database", BENCHMARK_RUNNERS)
-        self.assertIs(BENCHMARK_RUNNERS["db2_database"], Db2DatabaseBenchmarkRunner)
+    def test_registry_has_versioned_db2_benchmarks(self):
+        for benchmark_id in ("db2_v11_host", "db2_v11_database",
+                             "db2_v12_host", "db2_v12_database"):
+            self.assertIn(benchmark_id, BENCHMARK_RUNNERS)
+        self.assertIs(BENCHMARK_RUNNERS["db2_v11_database"],
+                      Db2V11DatabaseBenchmarkRunner)
 
 
 if __name__ == "__main__":

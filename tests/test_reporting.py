@@ -9,13 +9,13 @@ from pathlib import Path
 from cis_runner.config import ConfigError, load_config
 from cis_runner.models import Target
 from cis_runner.reporting import CSVReporter, MarkdownFailureReporter, group_results
-from cis_runner.runners import Db2DatabaseBenchmarkRunner
+from cis_runner.runners import Db2V11DatabaseBenchmarkRunner
 
 from tests.support import hard_db2_mock, lax_db2_mock
 
 
 def _results(connection):
-    return Db2DatabaseBenchmarkRunner(Target(name="db2-x"), connection, level=2).run()
+    return Db2V11DatabaseBenchmarkRunner(Target(name="db2-x"), connection, level=2).run()
 
 
 class ReportingTests(unittest.TestCase):
@@ -65,7 +65,7 @@ class ConfigTests(unittest.TestCase):
         p = self._write("targets.yaml", """
 defaults:
   level: 1
-  benchmarks: [db2_host]
+  benchmarks: [db2_v11_host]
 targets:
   - name: db2-a
     instance_home: /database/config/db2inst1
@@ -74,7 +74,7 @@ targets:
 """)
         cfg = load_config(p)
         self.assertEqual(cfg.level, 1)
-        self.assertEqual(cfg.benchmarks, ["db2_host"])
+        self.assertEqual(cfg.benchmarks, ["db2_v11_host"])
         self.assertEqual(cfg.targets[0].ssh.port, 2221)
         self.assertEqual(cfg.targets[0].db2.database, "TESTDB")
 

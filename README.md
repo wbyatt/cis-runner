@@ -7,16 +7,21 @@ databases and their **hosts** against the
 * a **Markdown failure report** (what's broken + how to fix it), always; and
 * a **dense CSV report** of *every* check and its result, with `--full-report`.
 
-It runs two benchmarks out of the box:
+Benchmarks are split by DB2 major version. The **v11** catalogues are populated
+from the CIS IBM Db2 11 Benchmark; the **v12** catalogues are scaffolds awaiting
+that benchmark's publication (each currently reports a single `MANUAL`
+"not yet implemented" result so a v12 scan can't be mistaken for a clean pass):
 
-| Benchmark id   | What it checks                                   | Transport      |
-|----------------|--------------------------------------------------|----------------|
-| `db2_host`     | OS / filesystem hardening (permissions, umask, …) | SSH (paramiko) |
-| `db2_database` | Instance & database config, registry, privileges  | `ibm_db` driver |
+| Benchmark id        | What it checks                                   | Transport       | Status   |
+|---------------------|--------------------------------------------------|-----------------|----------|
+| `db2_v11_host`      | OS / filesystem hardening (permissions, umask, …) | SSH (paramiko)  | populated |
+| `db2_v11_database`  | Instance & database config, registry, privileges  | `ibm_db` driver | populated |
+| `db2_v12_host`      | v12 OS / filesystem hardening                     | SSH (paramiko)  | scaffold |
+| `db2_v12_database`  | v12 instance & database config                    | `ibm_db` driver | scaffold |
 
-The architecture is engine-agnostic: adding, say, a CIS PostgreSQL benchmark is
-a matter of writing one runner + connection + check catalogue (see
-[Extending](#extending-the-runner)).
+The architecture is engine-agnostic: adding, say, a CIS PostgreSQL benchmark — or
+filling in the v12 catalogues — is a matter of writing/registering one runner +
+check catalogue (see [Extending](#extending-the-runner)).
 
 ---
 
@@ -98,7 +103,7 @@ python -m cis_runner [options]
   -c, --config PATH       targets config (YAML or JSON) [required]
   -o, --output-dir DIR    where reports are written (default: reports)
       --level {1,2}       CIS profile level to run (default: from config, else 2)
-      --benchmarks LIST   comma-separated subset, e.g. db2_host,db2_database
+      --benchmarks LIST   comma-separated subset, e.g. db2_v11_host,db2_v11_database
       --full-report       also write the dense CSV report
       --report-format csv format for the dense report (default: csv)
       --fail-on-findings  exit 1 if any check FAILs or ERRORs (for CI)
@@ -131,8 +136,10 @@ Outputs:
        ┌────────────────┼─────────┐      └────────────┬─────────────┘
        ▼                ▼         ▼                   │ used by
   Markdown report   CSV report   BenchmarkRunner ─────┘
-                                 ├─ Db2HostBenchmarkRunner      → DB2_HOST_CHECKS
-                                 └─ Db2DatabaseBenchmarkRunner  → DB2_DATABASE_CHECKS
+                                 ├─ Db2V11HostBenchmarkRunner      → DB2_V11_HOST_CHECKS
+                                 ├─ Db2V11DatabaseBenchmarkRunner  → DB2_V11_DATABASE_CHECKS
+                                 ├─ Db2V12HostBenchmarkRunner      → DB2_V12_HOST_CHECKS   (scaffold)
+                                 └─ Db2V12DatabaseBenchmarkRunner  → DB2_V12_DATABASE_CHECKS (scaffold)
 ```
 
 Key types (all in `cis_runner/`):
@@ -193,14 +200,16 @@ To add an output format, implement a `Reporter` subclass and register it in
 
 ## How checks map to CIS
 
-`db2_database` reads configuration through the administrative views
+`db2_v11_database` reads configuration through the administrative views
 (`SYSIBMADM.DBMCFG`, `SYSIBMADM.DBCFG`, `SYSIBMADM.REG_VARIABLES`) and privilege
 grants from the catalog (`SYSCAT.DBAUTH`, `SYSCAT.TABAUTH`) — all over the single
-`ibm_db` connection. `db2_host` runs `stat`/`find`/`umask`/`db2 list database
-directory` over SSH against the DB2 host. The shipped catalogues are a
+`ibm_db` connection. `db2_v11_host` runs `stat`/`find`/`umask`/`db2 list database
+directory` over SSH against the DB2 host. The shipped v11 catalogues are a
 representative subset (authentication, discovery, diagnostics, audit, registry,
-privilege grants, file permissions, SAMPLE removal); extend them by appending
-`Check`s. Manual recommendations are reported as `MANUAL` and never auto-passed.
+privilege grants, catalog-view access, file permissions, SAMPLE removal); extend
+them by appending `Check`s. The `db2_v12_*` catalogues mirror this structure but
+are not yet populated. Manual recommendations are reported as `MANUAL` and never
+auto-passed.
 
 ---
 

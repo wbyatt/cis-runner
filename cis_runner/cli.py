@@ -171,7 +171,7 @@ def _load_inputs(args: argparse.Namespace):
         targets    -- the list of systems to assess (each carries its address and
                       login details); shape: list[Target]
         benchmarks -- which benchmark suites to run by default; shape: list[str],
-                      e.g. ["db2_host", "db2_database"]
+                      e.g. ["db2_v11_host", "db2_v11_database"]
         level      -- the CIS profile level, 1 or 2
 
     Note the precedence rule for `level`: a value given on the command line wins;

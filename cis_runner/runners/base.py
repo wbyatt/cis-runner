@@ -29,7 +29,7 @@ from ..models import CheckOutcome, CheckResult, Status, Target
 
 class BenchmarkRunner(ABC):
     # Subclasses set these.
-    benchmark_id: str = ""        # stable key, e.g. "db2_database"
+    benchmark_id: str = ""        # stable key, e.g. "db2_v11_database"
     benchmark_name: str = ""      # human readable, e.g. "CIS IBM DB2 - Database"
     connection_kind: str = ""     # "host" | "db2" -- which connection it needs
 

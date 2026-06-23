@@ -18,8 +18,15 @@ say so — do not work around the constraint.
 
 You MAY edit (these are the seams):
 
-- `cis_runner/checks/db2_host_checks.py`, `cis_runner/checks/db2_database_checks.py`
-  — append `Check`s to the existing catalogues.
+- The version-specific catalogues under `cis_runner/checks/`
+  (`db2_v11_host_checks.py`, and the v12 scaffolds `db2_v12_host_checks.py`,
+  `db2_v12_database_checks.py`) — append `Check`s to the matching catalogue. Pick
+  the catalogue by DB2 major version; do not branch on version inside a check.
+- The v11 database catalogue is split by benchmark section: the entries live in
+  `db2_v11_database_checks_4_2.py`, `db2_v11_database_checks_4_3.py`, ... and
+  `db2_v11_database_checks.py` just concatenates those lists. Add a check to the
+  matching section module (or add a new `db2_v11_database_checks_<section>.py` and
+  splice it into the composer).
 - New catalogue modules under `cis_runner/checks/` (for a new benchmark suite).
 - New runner modules under `cis_runner/runners/` (one subclass per benchmark).
 - New connection modules under `cis_runner/connections/` (for a new engine).
@@ -93,7 +100,10 @@ existing behaviour.
 Append a `Check` to the right catalogue list. Example (DBM CFG, Level 2):
 
 ```python
-# in cis_runner/checks/db2_database_checks.py, inside DB2_DATABASE_CHECKS = [ ... ]
+# v11 database checks live in per-section modules (db2_v11_database_checks_4_2.py,
+# _4_3.py, ...) that db2_v11_database_checks.py concatenates. Add to the matching
+# section's module -- or create db2_v11_database_checks_4_1.py for this section-4
+# check and splice its list into the composer.
 dbm_cfg_check(
     "4.11", "Bound the maximum number of connections (MAX_CONNECTIONS)",
     "MAX_CONNECTIONS", neq("-1"),
@@ -121,7 +131,7 @@ sql_no_rows_check(
 A host file-permission check:
 
 ```python
-# in cis_runner/checks/db2_host_checks.py, inside DB2_HOST_CHECKS = [ ... ]
+# in cis_runner/checks/db2_v11_host_checks.py, inside DB2_V11_HOST_CHECKS = [ ... ]
 file_mode_check(
     "3.8", "Secure the global registry file",
     "{install_path}/cfg/db2systm", forbid_bits=0o022,

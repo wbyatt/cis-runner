@@ -55,12 +55,16 @@ cis_runner/
 ├── checks/
 │   ├── base.py       # Check dataclass + HostContext / Db2DbContext (what evaluate() receives)
 │   ├── helpers.py    # predicates + check factories (the extension toolkit)
-│   ├── db2_host_checks.py      # DB2_HOST_CHECKS catalogue (OS/filesystem, over SSH)
-│   └── db2_database_checks.py  # DB2_DATABASE_CHECKS catalogue (config/registry/grants)
+│   ├── db2_v11_host_checks.py      # DB2_V11_HOST_CHECKS catalogue (OS/filesystem, over SSH)
+│   ├── db2_v11_database_checks.py  # DB2_V11_DATABASE_CHECKS: concatenates the section modules below
+│   ├── db2_v11_database_checks_4_2.py  # 4.2 Secure the Database Catalog Views (SYSCAT/SYSSTAT)
+│   ├── db2_v11_database_checks_4_3.py  # 4.3 Secure the Database Catalog Tables (SYSIBM)
+│   ├── db2_v12_host_checks.py      # DB2_V12_HOST_CHECKS scaffold (v12, not yet populated)
+│   └── db2_v12_database_checks.py  # DB2_V12_DATABASE_CHECKS scaffold (v12, not yet populated)
 ├── runners/
 │   ├── base.py       # BenchmarkRunner ABC: level filtering, timing, error isolation
-│   ├── db2_host.py   # Db2HostBenchmarkRunner
-│   ├── db2_database.py # Db2DatabaseBenchmarkRunner
+│   ├── db2_host.py   # _Db2HostRunnerBase + Db2V11/Db2V12HostBenchmarkRunner
+│   ├── db2_database.py # _Db2DatabaseRunnerBase + Db2V11/Db2V12DatabaseBenchmarkRunner
 │   └── __init__.py   # BENCHMARK_RUNNERS registry (benchmark id -> runner class)
 └── reporting/
     ├── base.py       # Reporter ABC + grouping/aggregation helpers

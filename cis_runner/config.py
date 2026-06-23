@@ -4,7 +4,7 @@ Accepts YAML (preferred) or JSON. Shape::
 
     defaults:
       level: 2
-      benchmarks: [db2_host, db2_database]
+      benchmarks: [db2_v11_host, db2_v11_database]
     targets:
       - name: db2-a
         instance_owner: db2inst1
@@ -13,7 +13,10 @@ Accepts YAML (preferred) or JSON. Shape::
         ssh:   {host: 127.0.0.1, port: 2221, username: root, password: ...}
         db2:   {host: 127.0.0.1, port: 50000, database: TESTDB,
                 username: db2inst1, password: ...}
-        benchmarks: [db2_host, db2_database]   # optional per-target override
+        benchmarks: [db2_v11_host, db2_v11_database]   # optional per-target override
+
+Benchmark ids are versioned: ``db2_v11_*`` are the populated CIS IBM Db2 11
+catalogues; ``db2_v12_*`` are scaffolds. Run a v12 scan by listing its ids.
 
 Passwords may be given inline or via ``${ENV_VAR}`` references, which are
 expanded from the environment at load time so secrets can stay out of the file.
@@ -41,7 +44,8 @@ class ConfigError(ValueError):
 class RunConfig:
     targets: list[Target]
     level: int = 2
-    benchmarks: list[str] = field(default_factory=lambda: ["db2_host", "db2_database"])
+    benchmarks: list[str] = field(
+        default_factory=lambda: ["db2_v11_host", "db2_v11_database"])
 
 
 def _expand_env(value: Any) -> Any:
@@ -142,5 +146,6 @@ def load_config(path: str | Path) -> RunConfig:
     return RunConfig(
         targets=targets,
         level=int(defaults.get("level", 2)),
-        benchmarks=list(defaults.get("benchmarks", ["db2_host", "db2_database"])),
+        benchmarks=list(defaults.get(
+            "benchmarks", ["db2_v11_host", "db2_v11_database"])),
     )

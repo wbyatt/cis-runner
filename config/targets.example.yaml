@@ -8,7 +8,10 @@
 
 defaults:
   level: 2                          # run CIS profile Level 1 and 2 checks
-  benchmarks: [db2_host, db2_database]
+  # Benchmark ids are versioned per DB2 major release. db2_v11_* are the
+  # populated CIS IBM Db2 11 catalogues; db2_v12_* are scaffolds awaiting the
+  # v12 benchmark. Point a target at db2_v12_* once those checks are filled in.
+  benchmarks: [db2_v11_host, db2_v11_database]
 
 targets:
   - name: db2-a
@@ -45,4 +48,4 @@ targets:
       username: db2inst1
       password: ${DB2CIS_DB_PASSWORD}
     # Per-target override is possible, e.g. run only host checks here:
-    # benchmarks: [db2_host]
+    # benchmarks: [db2_v11_host]

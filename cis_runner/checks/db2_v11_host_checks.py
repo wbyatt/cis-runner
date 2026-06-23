@@ -1,8 +1,11 @@
-"""CIS IBM DB2 host / operating-system check catalogue.
+"""CIS IBM DB2 **v11** host / operating-system check catalogue.
 
 These run over SSH against the DB2 host and cover the benchmark's filesystem
 permission and OS-hygiene recommendations (section 3, plus OS items). Paths are
 templated against the target's DB2 layout (see :class:`HostContext`).
+
+The DB2 v12 equivalent lives in :mod:`cis_runner.checks.db2_v12_host_checks`;
+keep the two catalogues separate rather than branching on version within a check.
 """
 
 from __future__ import annotations
@@ -11,7 +14,7 @@ from ..models import CheckOutcome, Severity, Status
 from .base import Check, HostContext
 from .helpers import command_check, file_mode_check
 
-DB2_HOST_CHECKS: list[Check] = [
+DB2_V11_HOST_CHECKS: list[Check] = [
     # --- 3 DB2 Directory and File Permissions ---------------------------- #
     file_mode_check(
         "3.1", "Secure the instance home directory",
